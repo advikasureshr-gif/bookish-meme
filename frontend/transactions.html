@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions — EquityLedger</title>
+
+    <style>
+        :root {
+            --aubergine: #2A1B2D;
+            --aubergine-light: #453247;
+            --rose: #D9778F;
+            --rose-dark: #C4637B;
+            --blush: #FDE2E4;
+            --alabaster: #FAF9F6;
+            --cream: #F4F0EB;
+            --white: #FFFFFF;
+            --border: #E7DFE3;
+            --muted: #81747F;
+            --subtle: #A89BA5;
+            --green: #668A73;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--alabaster);
+            color: var(--aubergine);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---------- SIDEBAR ---------- */
+
+        .sidebar {
+            width: 240px;
+            background: var(--aubergine);
+            color: white;
+            padding: 28px 16px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 12px;
+            margin-bottom: 42px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            background: var(--rose);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 650;
+            letter-spacing: -0.3px;
+        }
+
+        .workspace-label {
+            color: #B7AAB7;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #C8BCC9;
+            padding: 11px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.07);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(217,119,143,0.17);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        /* ---------- MAIN ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 72px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 38px;
+        }
+
+        .company {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .company-meta {
+            color: var(--muted);
+            font-size: 12px;
+            margin-left: 8px;
+            font-weight: 400;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .date {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .new-btn {
+            border: none;
+            background: var(--aubergine);
+            color: white;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .new-btn:hover {
+            background: var(--aubergine-light);
+        }
+
+        .content {
+            padding: 36px 38px 50px;
+            max-width: 1400px;
+        }
+
+        .eyebrow {
+            color: var(--rose-dark);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 31px;
+            font-weight: 500;
+            letter-spacing: -0.8px;
+        }
+
+        .subtitle {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* ---------- SUMMARY ---------- */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 28px;
+        }
+
+        .summary-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 19px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 9px;
+        }
+
+        .summary-value {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 24px;
+        }
+
+        .summary-detail {
+            color: var(--subtle);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* ---------- TRANSACTIONS ---------- */
+
+        .transaction-section {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 28px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 18px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 7px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--muted);
+            padding: 7px 11px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--rose);
+            color: var(--rose-dark);
+        }
+
+        .filter-btn.active {
+            background: var(--blush);
+            border-color: var(--blush);
+            color: var(--rose-dark);
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 20px;
+            background: var(--cream);
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 650;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #FCFAFB;
+        }
+
+        .date-cell {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .transaction-type {
+            display: inline-flex;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        .financing {
+            background: var(--blush);
+            color: var(--rose-dark);
+        }
+
+        .transfer {
+            background: #EEF3EF;
+            color: var(--green);
+        }
+
+        .issuance {
+            background: #F1EDF2;
+            color: var(--aubergine-light);
+        }
+
+        .transaction-name {
+            font-weight: 600;
+            color: var(--aubergine);
+        }
+
+        .transaction-detail {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .amount {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .shares {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .hash {
+            font-family: monospace;
+            font-size: 10px;
+            color: var(--subtle);
+            cursor: pointer;
+        }
+
+        .hash:hover {
+            color: var(--rose-dark);
+        }
+
+        /* ---------- FOOTER ---------- */
+
+        .footer {
+            padding: 16px 21px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            color: var(--subtle);
+            font-size: 10px;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .content {
+                padding: 28px 20px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div class="brand-name">EquityLedger</div>
+        </div>
+
+        <div class="workspace-label">Workspace</div>
+
+        <nav class="nav">
+
+            <button class="nav-item" data-page="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-page="cap-table.html">
+                <span class="nav-icon">□</span>
+                Cap Table
+            </button>
+
+            <button class="nav-item" data-page="financing.html">
+                <span class="nav-icon">$</span>
+                Financing
+            </button>
+
+            <button class="nav-item" data-page="exit-analysis.html">
+                <span class="nav-icon">↗</span>
+                Exit Analysis
+            </button>
+
+            <button class="nav-item active" data-page="transactions.html">
+                <span class="nav-icon">↔</span>
+                Transactions
+            </button>
+
+            <button class="nav-item" data-page="#">
+                <span class="nav-icon">⚙</span>
+                Settings
+            </button>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="company">
+                ACME Technologies
+                <span class="company-meta">Private Company</span>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="date">September 03, 2026</span>
+                <button class="new-btn">+ New Transaction</button>
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+        <section class="content">
+
+            <div class="eyebrow">Activity Ledger</div>
+
+            <h1>Transactions</h1>
+
+            <p class="subtitle">
+                Complete history of financing, issuance, and ownership transactions.
+            </p>
+
+
+            <!-- SUMMARY CARDS -->
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+                    <div class="summary-label">Total transactions</div>
+                    <div class="summary-value" id="totalTransactions">4</div>
+                    <div class="summary-detail">Recorded activity</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">Capital raised</div>
+                    <div class="summary-value">$13.0M</div>
+                    <div class="summary-detail">Across financing rounds</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">Shares transferred</div>
+                    <div class="summary-value">100K</div>
+                    <div class="summary-detail">Secondary transfers</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">Latest activity</div>
+                    <div class="summary-value">Sep 02</div>
+                    <div class="summary-detail">Series A financing</div>
+                </div>
+
+            </div>
+
+
+            <!-- TRANSACTION TABLE -->
+
+            <div class="transaction-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <div class="section-title">Transaction history</div>
+                        <div class="section-description">
+                            Audit trail of company and shareholder activity.
+                        </div>
+                    </div>
+
+                    <div class="filters">
+
+                        <button class="filter-btn active" data-filter="all">
+                            All
+                        </button>
+
+                        <button class="filter-btn" data-filter="financing">
+                            Financing
+                        </button>
+
+                        <button class="filter-btn" data-filter="transfer">
+                            Transfers
+                        </button>
+
+                        <button class="filter-btn" data-filter="issuance">
+                            Issuance
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Transaction</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Amount / Shares</th>
+                                <th>Status</th>
+                                <th>Reference</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactionTable">
+
+                            <tr data-type="financing">
+
+                                <td class="date-cell">Sep 02, 2026</td>
+
+                                <td>
+                                    <span class="transaction-type financing">
+                                        Financing
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="transaction-name">
+                                        Series A
+                                    </div>
+                                    <div class="transaction-detail">
+                                        New financing round
+                                    </div>
+                                </td>
+
+                                <td>—</td>
+
+                                <td>Apex Ventures</td>
+
+                                <td>
+                                    <div class="amount">$10.0M</div>
+                                    <div class="shares">2.5M shares</div>
+                                </td>
+
+                                <td>
+                                    <span class="status">
+                                        <span class="status-dot"></span>
+                                        Completed
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="hash">0x8f3a...c921</span>
+                                </td>
+
+                            </tr>
+
+
+                            <tr data-type="issuance">
+
+                                <td class="date-cell">Sep 02, 2026</td>
+
+                                <td>
+                                    <span class="transaction-type issuance">
+                                        Issuance
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="transaction-name">
+                                        Series A shares
+                                    </div>
+                                    <div class="transaction-detail">
+                                        Preferred A issuance
+                                    </div>
+                                </td>
+
+                                <td>Company</td>
+
+                                <td>Apex Ventures</td>
+
+                                <td>
+                                    <div class="shares">2.5M shares</div>
+                                </td>
+
+                                <td>
+                                    <span class="status">
+                                        <span class="status-dot"></span>
+                                        Completed
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="hash">0x4b21...7da8</span>
+                                </td>
+
+                            </tr>
+
+
+                            <tr data-type="transfer">
+
+                                <td class="date-cell">Aug 18, 2026</td>
+
+                                <td>
+                                    <span class="transaction-type transfer">
+                                        Transfer
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="transaction-name">
+                                        Share transfer
+                                    </div>
+                                    <div class="transaction-detail">
+                                        Secondary ownership transfer
+                                    </div>
+                                </td>
+
+                                <td>James Davis</td>
+
+                                <td>Sarah Rao</td>
+
+                                <td>
+                                    <div class="shares">100K shares</div>
+                                </td>
+
+                                <td>
+                                    <span class="status">
+                                        <span class="status-dot"></span>
+                                        Completed
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="hash">0x1c82...b410</span>
+                                </td>
+
+                            </tr>
+
+
+                            <tr data-type="financing">
+
+                                <td class="date-cell">Jun 12, 2026</td>
+
+                                <td>
+                                    <span class="transaction-type financing">
+                                        Financing
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="transaction-name">
+                                        Seed Round
+                                    </div>
+                                    <div class="transaction-detail">
+                                        Initial external financing
+                                    </div>
+                                </td>
+
+                                <td>—</td>
+
+                                <td>Sarah Rao</td>
+
+                                <td>
+                                    <div class="amount">$3.0M</div>
+                                    <div class="shares">3.0M shares</div>
+                                </td>
+
+                                <td>
+                                    <span class="status">
+                                        <span class="status-dot"></span>
+                                        Completed
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="hash">0x92ae...184f</span>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="footer">
+                    <span>4 transactions recorded</span>
+                    <span>Fully audited activity ledger</span>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="js/navigation.js"></script>
+<script src="js/transactions.js"></script>
+
+</body>
+</html>

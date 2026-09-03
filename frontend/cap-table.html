@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EquityLedger — Cap Table</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --aubergine: #2A1B2D;
+            --aubergine-light: #453247;
+            --rose: #D9778F;
+            --rose-dark: #C4637B;
+            --blush: #FDE2E4;
+            --alabaster: #FAF9F6;
+            --cream: #F4F0EB;
+            --white: #FFFFFF;
+            --border: #E7DFE3;
+            --muted: #81747F;
+            --subtle: #A89BA5;
+            --green: #668A73;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--alabaster);
+            color: var(--aubergine);
+            min-height: 100vh;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---------- Sidebar ---------- */
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--aubergine);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            background: var(--blush);
+            color: var(--aubergine);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .nav {
+            padding: 24px 12px;
+        }
+
+        .nav-label {
+            padding: 0 12px;
+            margin-bottom: 10px;
+            color: #9D879B;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin-bottom: 3px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #B9AAB6;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.07);
+            color: var(--white);
+        }
+
+        .nav-item.active {
+            background: rgba(253,226,228,0.12);
+            color: var(--blush);
+        }
+
+        .nav-icon {
+            width: 17px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 12px;
+            border-top: 1px solid rgba(255,255,255,0.10);
+        }
+
+        /* ---------- Main ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 76px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+        }
+
+        .company-label {
+            color: var(--subtle);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 5px;
+        }
+
+        .company-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-button,
+        .primary-button {
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .date-button {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--muted);
+        }
+
+        .primary-button {
+            border: 1px solid var(--rose);
+            background: var(--rose);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* ---------- Content ---------- */
+
+        .content {
+            padding: 40px;
+            max-width: 1500px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .page-eyebrow {
+            color: var(--rose-dark);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.8px;
+        }
+
+        .page-description {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .export-button {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--aubergine);
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* ---------- Summary ---------- */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .summary-value {
+            margin-top: 10px;
+            font-size: 21px;
+            font-weight: 600;
+        }
+
+        .summary-detail {
+            margin-top: 5px;
+            color: var(--subtle);
+            font-size: 10px;
+        }
+
+        /* ---------- Cap Table ---------- */
+
+        .table-card {
+            margin-top: 24px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .table-subtitle {
+            margin-top: 4px;
+            color: var(--subtle);
+            font-size: 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--muted);
+            border-radius: 5px;
+            padding: 7px 10px;
+            font-size: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 13px 20px;
+            background: #FCFAFB;
+            color: var(--subtle);
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th:first-child {
+            text-align: left;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #F1ECEF;
+            text-align: right;
+            font-size: 12px;
+        }
+
+        td:first-child {
+            text-align: left;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tr:hover td {
+            background: #FEFCFD;
+        }
+
+        .holder-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: var(--aubergine);
+        }
+
+        .holder-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--blush);
+            color: var(--rose-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .holder-type {
+            margin-top: 3px;
+            color: var(--subtle);
+            font-size: 9px;
+        }
+
+        .ownership {
+            font-weight: 600;
+        }
+
+        .value {
+            color: var(--aubergine-light);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #F1F6F2;
+            color: var(--green);
+            font-size: 9px;
+        }
+
+        /* ---------- Footer ---------- */
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--subtle);
+            font-size: 10px;
+        }
+
+        /* ---------- Responsive ---------- */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-card {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 850px;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .content {
+                padding: 20px 18px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div class="brand-name">EquityLedger</div>
+        </div>
+
+        <nav class="nav">
+
+            <div class="nav-label">Workspace</div>
+
+            <button class="nav-item" data-page="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item active" data-page="cap-table.html">
+                <span class="nav-icon">◫</span>
+                
+                Cap Table
+            </button>
+
+            <button class="nav-item" data-page="financing.html">
+                <span class="nav-icon">$</span>
+                Financing
+            </button>
+
+            <button class="nav-item" data-page="exit-analysis.html">
+                <span class="nav-icon">◔</span>
+                Exit Analysis
+            </button>
+
+            <button class="nav-item" data-page="transactions.html">
+                <span class="nav-icon">≡</span>
+                Transactions
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button class="nav-item">
+                <span class="nav-icon">⚙</span>
+                Settings
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <div class="company-label">
+                    Private Company
+                </div>
+
+                <div class="company-name">
+                    ACME Technologies
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="date-button">
+                    September 2026
+                </button>
+
+                <button class="primary-button">
+                    + New Transaction
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- PAGE HEADER -->
+
+            <div class="page-header">
+
+                <div>
+
+                    <div class="page-eyebrow">
+                        Capitalization
+                    </div>
+
+                    <h1 class="page-title">
+                        Cap table
+                    </h1>
+
+                    <p class="page-description">
+                        Ownership and fully diluted capitalization.
+                    </p>
+
+                </div>
+
+                <button class="export-button">
+                    ↓ Export
+                </button>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <div class="summary">
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Total shares
+                    </div>
+
+                    <div class="summary-value">
+                        12.5M
+                    </div>
+
+                    <div class="summary-detail">
+                        Fully diluted
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Outstanding
+                    </div>
+
+                    <div class="summary-value">
+                        11.0M
+                    </div>
+
+                    <div class="summary-detail">
+                        88.0% of FD shares
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Option pool
+                    </div>
+
+                    <div class="summary-value">
+                        1.5M
+                    </div>
+
+                    <div class="summary-detail">
+                        12.0% reserved
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Implied value
+                    </div>
+
+                    <div class="summary-value">
+                        $50.0M
+                    </div>
+
+                    <div class="summary-detail">
+                        $4.00 / share
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CAP TABLE -->
+
+            <div class="table-card">
+
+                <div class="table-toolbar">
+
+                    <div>
+
+                        <div class="table-title">
+                            Shareholders
+                        </div>
+
+                        <div class="table-subtitle">
+                            Fully diluted ownership
+                        </div>
+
+                    </div>
+
+                    <div class="filters">
+
+                        <button class="filter">
+                            All holders ▾
+                        </button>
+
+                        <button class="filter">
+                            All classes ▾
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Shareholder</th>
+
+                            <th>Security</th>
+
+                            <th>Shares</th>
+
+                            <th>Ownership</th>
+
+                            <th>Implied Value</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        <tr>
+
+                            <td>
+
+                                <div class="holder-name">
+
+                                    <div class="holder-avatar">
+                                        JD
+                                    </div>
+
+                                    <div>
+
+                                        James Davis
+
+                                        <div class="holder-type">
+                                            Founder
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>Common</td>
+
+                            <td>5,500,000</td>
+
+                            <td class="ownership">44.0%</td>
+
+                            <td class="value">$22.0M</td>
+
+                            <td>
+                                <span class="status">
+                                    Active
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <div class="holder-name">
+
+                                    <div class="holder-avatar">
+                                        AP
+                                    </div>
+
+                                    <div>
+
+                                        Apex Ventures
+
+                                        <div class="holder-type">
+                                            Institutional Investor
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>Preferred A</td>
+
+                            <td>2,500,000</td>
+
+                            <td class="ownership">20.0%</td>
+
+                            <td class="value">$10.0M</td>
+
+                            <td>
+                                <span class="status">
+                                    Active
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <div class="holder-name">
+
+                                    <div class="holder-avatar">
+                                        SR
+                                    </div>
+
+                                    <div>
+
+                                        Sarah Rao
+
+                                        <div class="holder-type">
+                                            Angel Investor
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>Preferred Seed</td>
+
+                            <td>3,000,000</td>
+
+                            <td class="ownership">24.0%</td>
+
+                            <td class="value">$12.0M</td>
+
+                            <td>
+                                <span class="status">
+                                    Active
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <div class="holder-name">
+
+                                    <div class="holder-avatar">
+                                        ES
+                                    </div>
+
+                                    <div>
+
+                                        Employee Pool
+
+                                        <div class="holder-type">
+                                            Option Pool
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>Options</td>
+
+                            <td>1,500,000</td>
+
+                            <td class="ownership">12.0%</td>
+
+                            <td class="value">$6.0M</td>
+
+                            <td>
+                                <span class="status">
+                                    Reserved
+                                </span>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+
+                <div class="table-footer">
+
+                    <span>
+                        4 holders · Last updated Sep 03, 2026
+                    </span>
+
+                    <span>
+                        Fully diluted basis
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="js/navigation.js"></script>
+</body>
+</html>

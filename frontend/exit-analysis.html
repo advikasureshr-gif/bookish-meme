@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exit Analysis — EquityLedger</title>
+
+    <style>
+        :root {
+            --aubergine: #2A1B2D;
+            --aubergine-light: #453247;
+            --rose: #D9778F;
+            --rose-dark: #C4637B;
+            --blush: #FDE2E4;
+            --alabaster: #FAF9F6;
+            --cream: #F4F0EB;
+            --white: #FFFFFF;
+            --border: #E7DFE3;
+            --muted: #81747F;
+            --subtle: #A89BA5;
+            --green: #668A73;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--alabaster);
+            color: var(--aubergine);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: var(--aubergine);
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 35px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 650;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            color: #AFA4B1;
+            padding: 0 12px 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-item {
+            border: none;
+            background: transparent;
+            color: #CFC6D0;
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--aubergine-light);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 15px 12px 5px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .company-mini {
+            font-size: 12px;
+            color: #BDB3BF;
+        }
+
+        .company-name {
+            color: white;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 70px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+        }
+
+        .company-selector {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .company-selector span {
+            color: var(--muted);
+            font-weight: 400;
+            margin-left: 7px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .date {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .new-button {
+            background: var(--aubergine);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 38px 42px 55px;
+            max-width: 1500px;
+        }
+
+        .eyebrow {
+            color: var(--rose-dark);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        h1 {
+            font-size: 30px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(320px, 0.8fr) minmax(500px, 1.7fr);
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 650;
+            margin-bottom: 5px;
+        }
+
+        .card-description {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        /* INPUTS */
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--alabaster);
+            color: var(--aubergine);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input:focus {
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px var(--blush);
+        }
+
+        .input-prefix {
+            position: relative;
+        }
+
+        .input-prefix span {
+            position: absolute;
+            left: 12px;
+            top: 11px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .input-prefix .input {
+            padding-left: 27px;
+        }
+
+        .analyze-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: var(--rose);
+            color: white;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .analyze-button:hover {
+            background: var(--rose-dark);
+        }
+
+        /* METRICS */
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .metric {
+            background: var(--cream);
+            border-radius: 9px;
+            padding: 17px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 650;
+        }
+
+        .metric-note {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        /* RETURNS */
+
+        .returns-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .returns-table th {
+            text-align: left;
+            padding: 0 0 11px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 600;
+        }
+
+        .returns-table td {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .returns-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .holder {
+            font-weight: 600;
+        }
+
+        .holder-type {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            font-weight: 400;
+        }
+
+        .proceeds {
+            font-weight: 650;
+        }
+
+        .positive {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* SCENARIOS */
+
+        .scenarios {
+            margin-top: 22px;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .scenario {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .scenario:hover,
+        .scenario.selected {
+            border-color: var(--rose);
+            background: var(--blush);
+        }
+
+        .scenario-label {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 6px;
+        }
+
+        .scenario-value {
+            font-size: 16px;
+            font-weight: 650;
+        }
+
+        /* BANNER */
+
+        .exit-banner {
+            margin-top: 22px;
+            background: var(--aubergine);
+            color: white;
+            border-radius: 11px;
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .banner-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: #B9AEB9;
+        }
+
+        .banner-title {
+            font-size: 16px;
+            font-weight: 650;
+            margin-top: 5px;
+        }
+
+        .banner-value {
+            text-align: right;
+        }
+
+        .banner-value strong {
+            display: block;
+            font-size: 23px;
+        }
+
+        .banner-value span {
+            font-size: 11px;
+            color: #B9AEB9;
+        }
+
+        @media (max-width: 950px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .content {
+                padding: 30px 25px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                padding-bottom: 18px;
+            }
+
+            .nav {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .date {
+                display: none;
+            }
+
+            .content {
+                padding: 25px 16px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div class="brand-name">EquityLedger</div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav class="nav">
+
+            <button class="nav-item" data-page="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-page="cap-table.html">
+                <span class="nav-icon">□</span>
+                Cap Table
+            </button>
+
+            <button class="nav-item" data-page="financing.html">
+                <span class="nav-icon">$</span>
+                Financing
+            </button>
+
+            <button class="nav-item active" data-page="exit-analysis.html">
+                <span class="nav-icon">↗</span>
+                Exit Analysis
+            </button>
+
+            <button class="nav-item" data-page="transactions.html">
+                <span class="nav-icon">↔</span>
+                Transactions
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="company-mini">Workspace</div>
+            <div class="company-name">ACME Technologies</div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="company-selector">
+                ACME Technologies
+                <span>Private Company</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date">September 2026</div>
+                <button class="new-button">+ New Transaction</button>
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <div class="heading">
+                <div class="eyebrow">Liquidity Planning</div>
+
+                <h1>Exit Analysis</h1>
+
+                <p class="subtitle">
+                    Model potential exit outcomes and shareholder returns.
+                </p>
+            </div>
+
+
+            <div class="grid">
+
+                <!-- INPUT -->
+
+                <div class="card">
+
+                    <div class="card-title">
+                        Exit scenario
+                    </div>
+
+                    <div class="card-description">
+                        Estimate proceeds at a hypothetical company exit.
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="exitValue">
+                            Exit valuation
+                        </label>
+
+                        <div class="input-prefix">
+                            <span>$</span>
+
+                            <input
+                                id="exitValue"
+                                class="input"
+                                type="number"
+                                value="200000000"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="entryValuation">
+                            Current / entry valuation
+                        </label>
+
+                        <div class="input-prefix">
+                            <span>$</span>
+
+                            <input
+                                id="entryValuation"
+                                class="input"
+                                type="number"
+                                value="50000000"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="investorOwnership">
+                            Investor ownership
+                        </label>
+
+                        <input
+                            id="investorOwnership"
+                            class="input"
+                            type="number"
+                            value="20"
+                            step="0.1"
+                        >
+
+                    </div>
+
+                    <button
+                        id="analyzeButton"
+                        class="analyze-button"
+                    >
+                        Analyze Exit
+                    </button>
+
+                </div>
+
+
+                <!-- RESULTS -->
+
+                <div>
+
+                    <div class="metrics">
+
+                        <div class="metric">
+
+                            <div class="metric-label">
+                                Exit valuation
+                            </div>
+
+                            <div
+                                id="exitMetric"
+                                class="metric-value"
+                            >
+                                $200.0M
+                            </div>
+
+                            <div class="metric-note">
+                                Hypothetical exit
+                            </div>
+
+                        </div>
+
+
+                        <div class="metric">
+
+                            <div class="metric-label">
+                                Investor proceeds
+                            </div>
+
+                            <div
+                                id="investorProceeds"
+                                class="metric-value"
+                            >
+                                $40.0M
+                            </div>
+
+                            <div class="metric-note">
+                                Based on ownership
+                            </div>
+
+                        </div>
+
+
+                        <div class="metric">
+
+                            <div class="metric-label">
+                                MOIC
+                            </div>
+
+                            <div
+                                id="moic"
+                                class="metric-value"
+                            >
+                                4.0×
+                            </div>
+
+                            <div class="metric-note">
+                                Exit / entry value
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="card-title">
+                            Shareholder proceeds
+                        </div>
+
+                        <div class="card-description">
+                            Estimated proceeds based on current ownership.
+                        </div>
+
+                        <table class="returns-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Holder</th>
+                                    <th>Ownership</th>
+                                    <th>Proceeds</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+
+                                    <td class="holder">
+                                        James Davis
+                                        <span class="holder-type">
+                                            Founder
+                                        </span>
+                                    </td>
+
+                                    <td>44.0%</td>
+
+                                    <td
+                                        id="founderProceeds"
+                                        class="proceeds"
+                                    >
+                                        $88.0M
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td class="holder">
+                                        Apex Ventures
+                                        <span class="holder-type">
+                                            Institutional Investor
+                                        </span>
+                                    </td>
+
+                                    <td>20.0%</td>
+
+                                    <td
+                                        id="apexProceeds"
+                                        class="proceeds"
+                                    >
+                                        $40.0M
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td class="holder">
+                                        Sarah Rao
+                                        <span class="holder-type">
+                                            Angel Investor
+                                        </span>
+                                    </td>
+
+                                    <td>24.0%</td>
+
+                                    <td
+                                        id="sarahProceeds"
+                                        class="proceeds"
+                                    >
+                                        $48.0M
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td class="holder">
+                                        Employee Pool
+                                        <span class="holder-type">
+                                            Option Pool
+                                        </span>
+                                    </td>
+
+                                    <td>12.0%</td>
+
+                                    <td
+                                        id="employeeProceeds"
+                                        class="proceeds"
+                                    >
+                                        $24.0M
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <!-- SCENARIOS -->
+
+                    <div class="card scenarios">
+
+                        <div class="card-title">
+                            Exit scenarios
+                        </div>
+
+                        <div class="card-description">
+                            Compare potential outcomes.
+                        </div>
+
+                        <div class="scenario-grid">
+
+                            <div class="scenario" data-value="50000000">
+                                <div class="scenario-label">
+                                    Conservative
+                                </div>
+                                <div class="scenario-value">
+                                    $50M
+                                </div>
+                            </div>
+
+                            <div class="scenario" data-value="100000000">
+                                <div class="scenario-label">
+                                    Base
+                                </div>
+                                <div class="scenario-value">
+                                    $100M
+                                </div>
+                            </div>
+
+                            <div class="scenario selected" data-value="200000000">
+                                <div class="scenario-label">
+                                    Upside
+                                </div>
+                                <div class="scenario-value">
+                                    $200M
+                                </div>
+                            </div>
+
+                            <div class="scenario" data-value="500000000">
+                                <div class="scenario-label">
+                                    Exceptional
+                                </div>
+                                <div class="scenario-value">
+                                    $500M
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="exit-banner">
+
+                        <div>
+
+                            <div class="banner-label">
+                                Selected scenario
+                            </div>
+
+                            <div class="banner-title">
+                                $200M company exit
+                            </div>
+
+                        </div>
+
+                        <div class="banner-value">
+
+                            <strong id="bannerMoic">
+                                4.0×
+                            </strong>
+
+                            <span>
+                                implied value multiple
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/navigation.js"></script>
+    <script src="js/exit-analysis.js"></script>
+
+</body>
+</html>

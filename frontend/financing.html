@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financing — EquityLedger</title>
+
+    <style>
+        :root {
+            --aubergine: #2A1B2D;
+            --aubergine-light: #453247;
+            --rose: #D9778F;
+            --rose-dark: #C4637B;
+            --blush: #FDE2E4;
+            --alabaster: #FAF9F6;
+            --cream: #F4F0EB;
+            --white: #FFFFFF;
+            --border: #E7DFE3;
+            --muted: #81747F;
+            --subtle: #A89BA5;
+            --green: #668A73;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--alabaster);
+            color: var(--aubergine);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---------- SIDEBAR ---------- */
+
+        .sidebar {
+            width: 250px;
+            background: var(--aubergine);
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 35px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 650;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            color: #AFA4B1;
+            padding: 0 12px 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-item {
+            border: none;
+            background: transparent;
+            color: #CFC6D0;
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--aubergine-light);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--aubergine-light);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 15px 12px 5px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .company-mini {
+            font-size: 12px;
+            color: #BDB3BF;
+        }
+
+        .company-name {
+            color: white;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* ---------- MAIN ---------- */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 70px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+        }
+
+        .company-selector {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .company-selector span {
+            color: var(--muted);
+            font-weight: 400;
+            margin-left: 7px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .date {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .new-button {
+            background: var(--aubergine);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .new-button:hover {
+            background: var(--aubergine-light);
+        }
+
+        /* ---------- CONTENT ---------- */
+
+        .content {
+            padding: 38px 42px 55px;
+            max-width: 1500px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--rose-dark);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        h1 {
+            font-size: 30px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        /* ---------- LAYOUT ---------- */
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(350px, 0.9fr) minmax(450px, 1.5fr);
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 650;
+            margin-bottom: 5px;
+        }
+
+        .card-description {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        /* ---------- FORM ---------- */
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .input,
+        .select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--alabaster);
+            color: var(--aubergine);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input:focus,
+        .select:focus {
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px var(--blush);
+        }
+
+        .input-prefix {
+            position: relative;
+        }
+
+        .input-prefix span {
+            position: absolute;
+            left: 12px;
+            top: 11px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .input-prefix .input {
+            padding-left: 27px;
+        }
+
+        .model-button {
+            width: 100%;
+            margin-top: 5px;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: var(--rose);
+            color: white;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .model-button:hover {
+            background: var(--rose-dark);
+        }
+
+        /* ---------- METRICS ---------- */
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .metric {
+            background: var(--cream);
+            border-radius: 9px;
+            padding: 17px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 650;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-change {
+            color: var(--rose-dark);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* ---------- OWNERSHIP ---------- */
+
+        .ownership {
+            margin-top: 8px;
+        }
+
+        .ownership-header {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            padding: 0 0 10px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .ownership-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            align-items: center;
+        }
+
+        .ownership-row:last-child {
+            border-bottom: none;
+        }
+
+        .holder {
+            font-weight: 600;
+        }
+
+        .holder-type {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            font-weight: 400;
+        }
+
+        .new-investor {
+            color: var(--rose-dark);
+            font-weight: 600;
+        }
+
+        .dilution {
+            color: var(--muted);
+        }
+
+        /* ---------- BANNER ---------- */
+
+        .scenario {
+            margin-top: 22px;
+            background: var(--aubergine);
+            color: white;
+            border-radius: 11px;
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scenario-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: #B9AEB9;
+        }
+
+        .scenario-title {
+            font-size: 16px;
+            font-weight: 650;
+            margin-top: 5px;
+        }
+
+        .scenario-value {
+            text-align: right;
+        }
+
+        .scenario-value strong {
+            display: block;
+            font-size: 23px;
+        }
+
+        .scenario-value span {
+            font-size: 11px;
+            color: #B9AEB9;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+
+        @media (max-width: 950px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .content {
+                padding: 30px 25px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                padding-bottom: 18px;
+            }
+
+            .nav {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .date {
+                display: none;
+            }
+
+            .content {
+                padding: 25px 16px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .ownership-header,
+            .ownership-row {
+                grid-template-columns: 1.4fr 1fr 1fr;
+            }
+
+            .ownership-header div:nth-child(3),
+            .ownership-row div:nth-child(3) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div class="brand-name">EquityLedger</div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav class="nav">
+
+            <button class="nav-item" data-page="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-page="cap-table.html">
+                <span class="nav-icon">□</span>
+                Cap Table
+            </button>
+
+            <button class="nav-item active" data-page="financing.html">
+                <span class="nav-icon">$</span>
+                Financing
+            </button>
+
+            <button class="nav-item" data-page="exit-analysis.html">
+                <span class="nav-icon">↗</span>
+                Exit Analysis
+            </button>
+
+            <button class="nav-item" data-page="transactions.html">
+                <span class="nav-icon">↔</span>
+                Transactions
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="company-mini">Workspace</div>
+            <div class="company-name">ACME Technologies</div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="company-selector">
+                ACME Technologies
+                <span>Private Company</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date">September 2026</div>
+                <button class="new-button">+ New Transaction</button>
+            </div>
+        </header>
+
+
+        <section class="content">
+
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">Capital Strategy</div>
+                    <h1>Financing</h1>
+                    <p class="subtitle">
+                        Model a financing round and understand its impact on ownership.
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="grid">
+
+                <!-- INPUT CARD -->
+                <div class="card">
+
+                    <div class="card-title">New financing round</div>
+
+                    <div class="card-description">
+                        Enter the proposed terms to model dilution.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roundType">Round type</label>
+
+                        <select id="roundType" class="select">
+                            <option>Seed</option>
+                            <option selected>Series A</option>
+                            <option>Series B</option>
+                            <option>Series C</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preMoney">Pre-money valuation</label>
+
+                        <div class="input-prefix">
+                            <span>$</span>
+                            <input
+                                id="preMoney"
+                                class="input"
+                                type="number"
+                                value="40000000"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="raiseAmount">Amount raised</label>
+
+                        <div class="input-prefix">
+                            <span>$</span>
+                            <input
+                                id="raiseAmount"
+                                class="input"
+                                type="number"
+                                value="10000000"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="existingShares">Existing shares</label>
+
+                        <input
+                            id="existingShares"
+                            class="input"
+                            type="number"
+                            value="12500000"
+                        >
+                    </div>
+
+                    <button id="modelButton" class="model-button">
+                        Model Financing
+                    </button>
+
+                </div>
+
+
+                <!-- RESULTS -->
+                <div>
+
+                    <div class="metrics">
+
+                        <div class="metric">
+                            <div class="metric-label">Post-money valuation</div>
+                            <div id="postMoney" class="metric-value">$50.0M</div>
+                            <div class="metric-change">After financing</div>
+                        </div>
+
+                        <div class="metric">
+                            <div class="metric-label">New shares issued</div>
+                            <div id="newShares" class="metric-value">3.125M</div>
+                            <div class="metric-change">New preferred shares</div>
+                        </div>
+
+                        <div class="metric">
+                            <div class="metric-label">Investor ownership</div>
+                            <div id="investorOwnership" class="metric-value">20.0%</div>
+                            <div class="metric-change">Post-financing</div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="card-title">Ownership impact</div>
+
+                        <div class="card-description">
+                            Projected ownership after the financing round.
+                        </div>
+
+                        <div class="ownership">
+
+                            <div class="ownership-header">
+                                <div>Holder</div>
+                                <div>Before</div>
+                                <div>After</div>
+                                <div>Change</div>
+                            </div>
+
+                            <div class="ownership-row">
+
+                                <div class="holder">
+                                    James Davis
+                                    <span class="holder-type">Founder</span>
+                                </div>
+
+                                <div>44.0%</div>
+
+                                <div id="founderAfter">35.2%</div>
+
+                                <div id="founderChange" class="dilution">−8.8%</div>
+
+                            </div>
+
+                            <div class="ownership-row">
+
+                                <div class="holder">
+                                    Apex Ventures
+                                    <span class="holder-type">Existing Investor</span>
+                                </div>
+
+                                <div>20.0%</div>
+
+                                <div id="apexAfter">16.0%</div>
+
+                                <div class="dilution">−4.0%</div>
+
+                            </div>
+
+                            <div class="ownership-row">
+
+                                <div class="holder">
+                                    Sarah Rao
+                                    <span class="holder-type">Angel Investor</span>
+                                </div>
+
+                                <div>24.0%</div>
+
+                                <div id="sarahAfter">19.2%</div>
+
+                                <div class="dilution">−4.8%</div>
+
+                            </div>
+
+                            <div class="ownership-row">
+
+                                <div class="holder new-investor">
+                                    New Investor
+                                    <span class="holder-type">New Financing</span>
+                                </div>
+
+                                <div>—</div>
+
+                                <div id="newInvestorAfter">20.0%</div>
+
+                                <div class="new-investor">+20.0%</div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="scenario">
+
+                        <div>
+                            <div class="scenario-label">Financing scenario</div>
+                            <div id="scenarioTitle" class="scenario-title">
+                                Series A · $10.0M raise
+                            </div>
+                        </div>
+
+                        <div class="scenario-value">
+                            <strong id="scenarioDilution">20.0%</strong>
+                            <span>new investor ownership</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- SHARED NAVIGATION -->
+    <script src="js/navigation.js"></script>
+
+    <!-- FINANCING LOGIC -->
+    <script src="js/financing.js"></script>
+
+</body>
+</html>
