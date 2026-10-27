@@ -1,6 +1,8 @@
 const filterButtons = document.querySelectorAll(".filter-btn");
 const transactions = document.querySelectorAll("#transactionTable tr");
-const totalTransactions = document.getElementById("totalTransactions");
+const visibleCount = document.getElementById("visibleCount");
+
+const total = transactions.length;
 
 filterButtons.forEach(button => {
 
@@ -16,7 +18,7 @@ filterButtons.forEach(button => {
 
         const filter = button.dataset.filter;
 
-        let visibleCount = 0;
+        let shown = 0;
 
         transactions.forEach(transaction => {
 
@@ -24,14 +26,18 @@ filterButtons.forEach(button => {
 
             if (filter === "all" || type === filter) {
                 transaction.style.display = "";
-                visibleCount++;
+                shown++;
             } else {
                 transaction.style.display = "none";
             }
 
         });
 
-        totalTransactions.textContent = visibleCount;
+        // The "Total transactions" summary card always shows the full ledger;
+        // only the footer reflects the current filter.
+        visibleCount.textContent = filter === "all"
+            ? `${total} transactions recorded`
+            : `${shown} of ${total} transactions shown`;
 
     });
 

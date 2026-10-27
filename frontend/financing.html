@@ -295,6 +295,32 @@
             padding-left: 27px;
         }
 
+        .field-hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .form-error {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--rose);
+            border-radius: 8px;
+            background: var(--blush);
+            color: var(--rose-dark);
+            font-size: 13px;
+        }
+
+        .form-error[hidden] {
+            display: none;
+        }
+
+        .input[readonly] {
+            background: var(--cream);
+            color: var(--muted);
+            cursor: not-allowed;
+        }
+
         .model-button {
             width: 100%;
             margin-top: 5px;
@@ -496,8 +522,8 @@
                 grid-template-columns: 1.4fr 1fr 1fr;
             }
 
-            .ownership-header div:nth-child(3),
-            .ownership-row div:nth-child(3) {
+            .ownership-header div:nth-child(4),
+            .ownership-row div:nth-child(4) {
                 display: none;
             }
         }
@@ -524,7 +550,7 @@
             </button>
 
             <button class="nav-item" data-page="cap-table.html">
-                <span class="nav-icon">□</span>
+                <span class="nav-icon">◫</span>
                 Cap Table
             </button>
 
@@ -539,8 +565,13 @@
             </button>
 
             <button class="nav-item" data-page="transactions.html">
-                <span class="nav-icon">↔</span>
+                <span class="nav-icon">≡</span>
                 Transactions
+            </button>
+
+            <button class="nav-item" data-page="settings.html">
+                <span class="nav-icon">⚙</span>
+                Settings
             </button>
 
         </nav>
@@ -597,10 +628,9 @@
                         <label for="roundType">Round type</label>
 
                         <select id="roundType" class="select">
-                            <option>Seed</option>
-                            <option selected>Series A</option>
-                            <option>Series B</option>
+                            <option selected>Series B</option>
                             <option>Series C</option>
+                            <option>Series D</option>
                         </select>
                     </div>
 
@@ -613,7 +643,7 @@
                                 id="preMoney"
                                 class="input"
                                 type="number"
-                                value="40000000"
+                                value="60000000"
                             >
                         </div>
                     </div>
@@ -627,21 +657,25 @@
                                 id="raiseAmount"
                                 class="input"
                                 type="number"
-                                value="10000000"
+                                value="15000000"
                             >
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="existingShares">Existing shares</label>
+                        <label for="existingShares">Existing shares (fully diluted)</label>
 
                         <input
                             id="existingShares"
                             class="input"
                             type="number"
                             value="12500000"
+                            readonly
                         >
+                        <div class="field-hint">Taken from the cap table: 12,500,000 shares including the option pool.</div>
                     </div>
+
+                    <div id="formError" class="form-error" role="alert" hidden></div>
 
                     <button id="modelButton" class="model-button">
                         Model Financing
@@ -657,14 +691,14 @@
 
                         <div class="metric">
                             <div class="metric-label">Post-money valuation</div>
-                            <div id="postMoney" class="metric-value">$50.0M</div>
+                            <div id="postMoney" class="metric-value">$75.0M</div>
                             <div class="metric-change">After financing</div>
                         </div>
 
                         <div class="metric">
                             <div class="metric-label">New shares issued</div>
                             <div id="newShares" class="metric-value">3.125M</div>
-                            <div class="metric-change">New preferred shares</div>
+                            <div id="pricePerShare" class="metric-change">At $4.80 / share (+20.0% vs last round)</div>
                         </div>
 
                         <div class="metric">
@@ -694,63 +728,53 @@
                             </div>
 
                             <div class="ownership-row">
-
                                 <div class="holder">
                                     James Davis
                                     <span class="holder-type">Founder</span>
                                 </div>
-
-                                <div>44.0%</div>
-
+                                <div id="founderBefore">44.0%</div>
                                 <div id="founderAfter">35.2%</div>
-
                                 <div id="founderChange" class="dilution">−8.8%</div>
-
                             </div>
 
                             <div class="ownership-row">
-
                                 <div class="holder">
                                     Apex Ventures
                                     <span class="holder-type">Existing Investor</span>
                                 </div>
-
-                                <div>20.0%</div>
-
+                                <div id="apexBefore">20.0%</div>
                                 <div id="apexAfter">16.0%</div>
-
-                                <div class="dilution">−4.0%</div>
-
+                                <div id="apexChange" class="dilution">−4.0%</div>
                             </div>
 
                             <div class="ownership-row">
-
                                 <div class="holder">
                                     Sarah Rao
                                     <span class="holder-type">Angel Investor</span>
                                 </div>
-
-                                <div>24.0%</div>
-
+                                <div id="sarahBefore">24.0%</div>
                                 <div id="sarahAfter">19.2%</div>
-
-                                <div class="dilution">−4.8%</div>
-
+                                <div id="sarahChange" class="dilution">−4.8%</div>
                             </div>
 
                             <div class="ownership-row">
+                                <div class="holder">
+                                    Employee Pool
+                                    <span class="holder-type">Option Pool</span>
+                                </div>
+                                <div id="employeeBefore">12.0%</div>
+                                <div id="employeeAfter">9.6%</div>
+                                <div id="employeeChange" class="dilution">−2.4%</div>
+                            </div>
 
+                            <div class="ownership-row">
                                 <div class="holder new-investor">
                                     New Investor
                                     <span class="holder-type">New Financing</span>
                                 </div>
-
                                 <div>—</div>
-
                                 <div id="newInvestorAfter">20.0%</div>
-
-                                <div class="new-investor">+20.0%</div>
-
+                                <div id="newInvestorChange" class="new-investor">+20.0%</div>
                             </div>
 
                         </div>
@@ -763,7 +787,7 @@
                         <div>
                             <div class="scenario-label">Financing scenario</div>
                             <div id="scenarioTitle" class="scenario-title">
-                                Series A · $10.0M raise
+                                Series B · $15.0M raise
                             </div>
                         </div>
 

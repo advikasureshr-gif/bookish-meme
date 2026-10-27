@@ -278,6 +278,20 @@
             padding-left: 27px;
         }
 
+        .form-error {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--rose);
+            border-radius: 8px;
+            background: var(--blush);
+            color: var(--rose-dark);
+            font-size: 13px;
+        }
+
+        .form-error[hidden] {
+            display: none;
+        }
+
         .analyze-button {
             width: 100%;
             padding: 12px;
@@ -533,7 +547,7 @@
             </button>
 
             <button class="nav-item" data-page="cap-table.html">
-                <span class="nav-icon">□</span>
+                <span class="nav-icon">◫</span>
                 Cap Table
             </button>
 
@@ -548,8 +562,13 @@
             </button>
 
             <button class="nav-item" data-page="transactions.html">
-                <span class="nav-icon">↔</span>
+                <span class="nav-icon">≡</span>
                 Transactions
+            </button>
+
+            <button class="nav-item" data-page="settings.html">
+                <span class="nav-icon">⚙</span>
+                Settings
             </button>
 
         </nav>
@@ -630,7 +649,7 @@
                     <div class="form-group">
 
                         <label for="entryValuation">
-                            Current / entry valuation
+                            Entry valuation (post-money)
                         </label>
 
                         <div class="input-prefix">
@@ -648,8 +667,22 @@
 
                     <div class="form-group">
 
+                        <label for="entryOwnership">
+                            Investor ownership at entry (%)
+                        </label>
+
+                        <input
+                            id="entryOwnership"
+                            class="input"
+                            type="number"
+                            value="20"
+                            step="0.1"
+                        >
+                    </div>
+
+                    <div class="form-group">
                         <label for="investorOwnership">
-                            Investor ownership
+                            Investor ownership at exit (%)
                         </label>
 
                         <input
@@ -661,6 +694,8 @@
                         >
 
                     </div>
+
+                    <div id="formError" class="form-error" role="alert" hidden></div>
 
                     <button
                         id="analyzeButton"
@@ -732,7 +767,7 @@
                             </div>
 
                             <div class="metric-note">
-                                Exit / entry value
+                                Proceeds / capital invested
                             </div>
 
                         </div>
@@ -773,7 +808,7 @@
                                         </span>
                                     </td>
 
-                                    <td>44.0%</td>
+                                    <td id="founderOwn">44.0%</td>
 
                                     <td
                                         id="founderProceeds"
@@ -794,7 +829,7 @@
                                         </span>
                                     </td>
 
-                                    <td>20.0%</td>
+                                    <td id="apexOwn">20.0%</td>
 
                                     <td
                                         id="apexProceeds"
@@ -815,7 +850,7 @@
                                         </span>
                                     </td>
 
-                                    <td>24.0%</td>
+                                    <td id="sarahOwn">24.0%</td>
 
                                     <td
                                         id="sarahProceeds"
@@ -836,7 +871,7 @@
                                         </span>
                                     </td>
 
-                                    <td>12.0%</td>
+                                    <td id="employeeOwn">12.0%</td>
 
                                     <td
                                         id="employeeProceeds"
@@ -917,8 +952,8 @@
                                 Selected scenario
                             </div>
 
-                            <div class="banner-title">
-                                $200M company exit
+                            <div id="bannerTitle" class="banner-title">
+                                $200.0M company exit
                             </div>
 
                         </div>
@@ -930,7 +965,7 @@
                             </strong>
 
                             <span>
-                                implied value multiple
+                                investor multiple (MOIC)
                             </span>
 
                         </div>
